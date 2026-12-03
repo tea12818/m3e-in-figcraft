@@ -1,8 +1,8 @@
 {
   "id": "io.github.m3e.figcraft-import",
   "name": "M3E Canvas",
-  "version": "1.1.0",
-  "description": "Rebuilds an m3e Canvas sketch in FigCraft (one frame per screen, one frame per part, Material 3 shapes and the sketch's own colours) and writes the changes back as a share link the canvas opens again.",
+  "version": "1.4.0",
+  "description": "把 m3e Canvas 的分享链接或项目 JSON 重建进 FigCraft（每屏一个 Frame、每个部件一个 Frame，M3 圆角、尺寸和配色），把改动写回成画布能打开的链接，生成一套可拖的 M3 组件库和插入部件面板，并把草图里的 action 变成 FigCraft 原型交互。",
   "author": "m3e-in-figcraft",
   "main": "m3e_figcraft.wasm",
   "api": 7,
@@ -21,6 +21,11 @@
       "select.set",
       "edit.delete",
       "view.zoomSelection",
+      "view.get",
+      "component.create",
+      "component.combineVariants",
+      "object.rename",
+      "proto.interaction.add",
       "variable.createCollection",
       "variable.create"
     ]
@@ -28,23 +33,23 @@
   "commands": [
     {
       "id": "import",
-      "label": "Import a share link…",
+      "label": "导入分享链接…",
       "params": [
-        { "name": "link", "label": "Share link", "type": "text", "default": "" },
+        { "name": "link", "label": "分享链接或项目 JSON", "type": "text", "default": "" },
         {
           "name": "place",
-          "label": "Where",
+          "label": "放到哪里",
           "type": "select",
-          "options": ["new-page", "current"],
-          "default": "new-page"
+          "options": ["新页面", "当前页"],
+          "default": "新页面"
         },
-        { "name": "icons", "label": "Draw icons as vectors", "type": "boolean", "default": true },
-        { "name": "pictures", "label": "Place the sketch's pictures", "type": "boolean", "default": false },
-        { "name": "variables", "label": "Add the palette as colour variables", "type": "boolean", "default": false },
-        { "name": "scale", "label": "Scale", "type": "number", "default": 1, "min": 0.25, "max": 4 },
+        { "name": "icons", "label": "图标画成矢量", "type": "boolean", "default": true },
+        { "name": "pictures", "label": "放置草图的图片", "type": "boolean", "default": false },
+        { "name": "variables", "label": "把配色加成颜色变量", "type": "boolean", "default": false },
+        { "name": "scale", "label": "缩放", "type": "number", "default": 1, "min": 0.25, "max": 4 },
         {
           "name": "base",
-          "label": "Canvas address, for the link back",
+          "label": "画布地址（写回链接用）",
           "type": "text",
           "default": "https://lnkiai.github.io/m3e-canvas/"
         }
@@ -52,32 +57,131 @@
     },
     {
       "id": "export",
-      "label": "Export a share link…",
+      "label": "导出分享链接…",
       "params": [
-        { "name": "board", "label": "Also redraw the board from the sketch", "type": "boolean", "default": false },
-        { "name": "file", "label": "Also offer the sketch JSON as a file", "type": "boolean", "default": false },
+        { "name": "board", "label": "同时按草图重画底板", "type": "boolean", "default": false },
+        { "name": "file", "label": "另外提供草图 JSON 文件", "type": "boolean", "default": false },
         {
           "name": "base",
-          "label": "Canvas address, for the link back",
+          "label": "画布地址（写回链接用）",
           "type": "text",
           "default": ""
         }
       ]
     },
     {
+      "id": "kit",
+      "label": "生成 M3 组件库…",
+      "params": [
+        {
+          "name": "place",
+          "label": "放到哪里",
+          "type": "select",
+          "options": ["新页面", "当前页"],
+          "default": "新页面"
+        },
+        {
+          "name": "variants",
+          "label": "每个变体一个组件",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "name": "palette",
+          "label": "配色",
+          "type": "select",
+          "options": ["紫色", "蓝色", "绿色", "珊瑚", "琥珀", "青色", "单色"],
+          "default": "紫色"
+        },
+        { "name": "dark", "label": "暗色主题", "type": "boolean", "default": false }
+      ]
+    },
+    {
+      "id": "insert",
+      "label": "插入部件…",
+      "params": [
+        {
+          "name": "kind",
+          "label": "部件",
+          "type": "select",
+          "options": [
+            "顶部应用栏",
+            "底部导航栏",
+            "侧边导航栏",
+            "标签页",
+            "工具栏",
+            "按钮",
+            "图标按钮",
+            "悬浮按钮",
+            "扩展悬浮按钮",
+            "分段按钮",
+            "悬浮菜单",
+            "纸片",
+            "搜索栏",
+            "输入框",
+            "选择器",
+            "开关",
+            "复选框",
+            "单选框",
+            "滑块",
+            "日期选择器",
+            "时间选择器",
+            "卡片",
+            "列表项",
+            "容器",
+            "底部面板",
+            "对话框",
+            "提示条",
+            "轮播",
+            "分隔线",
+            "图片",
+            "相机",
+            "地图",
+            "文字",
+            "加载指示器",
+            "线性进度",
+            "环形进度"
+          ],
+          "default": "按钮"
+        },
+        { "name": "label", "label": "文字", "type": "text", "default": "" },
+        {
+          "name": "variant",
+          "label": "变体",
+          "type": "select",
+          "options": ["填充", "色调", "浮起", "描边", "文字"],
+          "default": "填充"
+        },
+        { "name": "icon", "label": "图标名", "type": "text", "default": "" },
+        {
+          "name": "palette",
+          "label": "配色",
+          "type": "select",
+          "options": ["紫色", "蓝色", "绿色", "珊瑚", "琥珀", "青色", "单色"],
+          "default": "紫色"
+        },
+        { "name": "dark", "label": "暗色主题", "type": "boolean", "default": false }
+      ]
+    },
+    {
+      "id": "parts",
+      "label": "M3 部件面板…",
+      "params": []
+    },
+    {
       "id": "inspect",
-      "label": "What's in this link?",
-      "params": [{ "name": "link", "label": "Share link", "type": "text", "default": "" }]
+      "label": "链接里有什么？",
+      "params": [{ "name": "link", "label": "分享链接或项目 JSON", "type": "text", "default": "" }]
     },
     {
       "id": "palette",
-      "label": "Colours as variables…",
-      "params": [{ "name": "link", "label": "Share link", "type": "text", "default": "" }]
+      "label": "配色转成变量…",
+      "params": [{ "name": "link", "label": "分享链接或项目 JSON", "type": "text", "default": "" }]
     },
     {
       "id": "panel",
-      "label": "Open the importer…",
-      "params": [{ "name": "link", "label": "Share link", "type": "text", "default": "" }]
+      "label": "打开导入面板…",
+      "params": [{ "name": "link", "label": "分享链接或项目 JSON", "type": "text", "default": "" }]
     }
   ]
 }

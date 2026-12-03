@@ -1,0 +1,10 @@
+# Rust build output: `build.ps1` recreates it.
+/target/
+
+# The importable plugin folder `build.ps1` writes (manifest + module).
+# It is a build product; keep it out of the repository, or commit it on purpose
+# if you want to hand out a prebuilt .wasm.
+/dist/
+
+# Scratch output from a build run.
+*.log

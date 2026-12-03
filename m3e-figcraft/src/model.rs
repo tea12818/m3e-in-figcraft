@@ -137,6 +137,20 @@ pub struct NavTab {
     pub src: Option<String>,
 }
 
+/// What a part does when it is tapped: where it goes, how the screen changes, or the page it
+/// opens. `to` is a screen id, or one of the canvas' own words: `back`, `menu`, `link`.
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Action {
+    pub to: String,
+    /// `slide`, `slideLeft`, `slideUp`, `slideDown`, `fade`, `expand` or `none`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transition: Option<String>,
+    /// The page a `link` action opens.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+}
+
 #[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Item {
@@ -223,6 +237,12 @@ pub struct Item {
     pub layout: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub count: Option<f64>,
+    /// What a tap on this part does.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub action: Option<Action>,
+    /// Several actions, when a part answers more than one tap.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actions: Option<Vec<Action>>,
 }
 
 impl Item {
@@ -244,6 +264,18 @@ impl Item {
 
     pub fn tabs(&self) -> &[NavTab] {
         self.tabs.as_deref().unwrap_or(&[])
+    }
+
+    /// The taps this part answers: its single action first, then the ones in `actions`.
+    pub fn links(&self) -> Vec<&Action> {
+        let mut out: Vec<&Action> = Vec::new();
+        if let Some(one) = self.action.as_ref() {
+            out.push(one);
+        }
+        if let Some(more) = self.actions.as_ref() {
+            out.extend(more.iter());
+        }
+        out
     }
 
     pub fn checked(&self) -> bool {

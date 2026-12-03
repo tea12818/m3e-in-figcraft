@@ -1,9 +1,9 @@
-# Turns an m3e Canvas project file into a share link, for trying the plugin.
+﻿# 把一份 m3e Canvas 项目文件转成分享链接，方便试用插件。
 #
 #   powershell -ExecutionPolicy Bypass -File tools/make-link.ps1 samples/pantry.m3e.json
 #
-# The canvas keeps a design in the URL fragment: `#docz=` carries the document as JSON, deflated
-# (`deflate-raw`) and base64url-encoded without padding — the same thing its Share ▸ Copy link does.
+# 画布把设计放在 URL 片段里：`#docz=` 后面是文档 JSON，先 deflate（`deflate-raw`）、
+# 再做无填充 base64url —— 和它 Share ▸ Copy link 做的是同一件事。
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -21,4 +21,4 @@ $deflate.Close()
 $b64 = [Convert]::ToBase64String($memory.ToArray()).Replace('+', '-').Replace('/', '_').TrimEnd('=')
 $link = "$Base#docz=$b64"
 Write-Output $link
-Write-Host ("{0:N0} bytes of JSON, {1:N0} characters of link" -f $bytes.Length, $link.Length) -ForegroundColor DarkGray
+Write-Host ("JSON {0:N0} 字节，链接 {1:N0} 个字符" -f $bytes.Length, $link.Length) -ForegroundColor DarkGray

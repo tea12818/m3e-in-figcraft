@@ -358,7 +358,7 @@ struct Preset {
 const PRESETS: [Preset; 7] = [
     Preset {
         key: "purple",
-        label: "Purple",
+        label: "紫色",
         roles: [
             "#6750A4", "#FFFFFF", "#EADDFF", "#21005D", "#D0BCFF", "#E8DEF8", "#1D192B", "#FFD8E4",
             "#31111D", "#FEF7FF", "#F7F2FA", "#F3EDF7", "#ECE6F0", "#E6E0E9", "#1D1B20", "#49454F",
@@ -367,7 +367,7 @@ const PRESETS: [Preset; 7] = [
     },
     Preset {
         key: "blue",
-        label: "Blue",
+        label: "蓝色",
         roles: [
             "#0B57D0", "#FFFFFF", "#D3E3FD", "#041E49", "#A8C7FA", "#DCE2F9", "#131C2B", "#FFD8EE",
             "#2E1125", "#FAF9FD", "#F3F3FA", "#EEEDF3", "#E9E8EF", "#E3E2E6", "#1B1B1F", "#44474E",
@@ -376,7 +376,7 @@ const PRESETS: [Preset; 7] = [
     },
     Preset {
         key: "green",
-        label: "Green",
+        label: "绿色",
         roles: [
             "#2E6A45", "#FFFFFF", "#B0F1C2", "#00210F", "#95D5A7", "#D3E8D8", "#102016", "#C2E8FF",
             "#001E2C", "#F6FBF4", "#F0F5EE", "#EAF0E8", "#E4EAE2", "#DEE4DC", "#181D18", "#414941",
@@ -385,7 +385,7 @@ const PRESETS: [Preset; 7] = [
     },
     Preset {
         key: "coral",
-        label: "Coral",
+        label: "珊瑚",
         roles: [
             "#984061", "#FFFFFF", "#FFD9E2", "#3E001D", "#FFB0C8", "#F6DDE4", "#31101D", "#FFDBCA",
             "#2C1600", "#FFF8F8", "#FCF0F2", "#F6EBED", "#F3E5E9", "#EEE0E3", "#201A1B", "#524346",
@@ -394,7 +394,7 @@ const PRESETS: [Preset; 7] = [
     },
     Preset {
         key: "amber",
-        label: "Amber",
+        label: "琥珀",
         roles: [
             "#8B5000", "#FFFFFF", "#FFDCC2", "#2C1600", "#FFB77C", "#F6DFC8", "#271905", "#D5EDC0",
             "#0E2004", "#FFF8F5", "#FCF1EA", "#F7ECE4", "#F3E6DE", "#EDE0D8", "#211A14", "#51443B",
@@ -403,7 +403,7 @@ const PRESETS: [Preset; 7] = [
     },
     Preset {
         key: "teal",
-        label: "Teal",
+        label: "青色",
         roles: [
             "#00696E", "#FFFFFF", "#9CF1F6", "#002022", "#80D5DA", "#CCE8E9", "#051F20", "#D2E4FF",
             "#001C3B", "#F4FBFB", "#EEF5F5", "#E8EFEF", "#E2EAEA", "#DDE4E4", "#161D1D", "#3F4948",
@@ -412,7 +412,7 @@ const PRESETS: [Preset; 7] = [
     },
     Preset {
         key: "mono",
-        label: "Mono",
+        label: "单色",
         roles: [
             "#4A4459", "#FFFFFF", "#E6E0F0", "#1A1626", "#CFC3E0", "#E6E1E6", "#1B1B1F", "#E9E0EA",
             "#1E1A22", "#FCF8FD", "#F5F1F6", "#EFEBF0", "#E9E5EA", "#E4E0E5", "#1C1B1F", "#48454E",

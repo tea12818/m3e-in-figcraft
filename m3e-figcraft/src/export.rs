@@ -96,16 +96,16 @@ fn current_page() -> Result<Page, String> {
     let pages = abi::call("page.list", &json!({}))?;
     let list = pages
         .as_array()
-        .ok_or_else(|| String::from("FigCraft didn't list the pages"))?;
+        .ok_or_else(|| String::from("FigCraft 没有列出页面"))?;
     let current = list
         .iter()
         .find(|p| p.get("current").and_then(Value::as_bool).unwrap_or(false))
         .or_else(|| list.first())
-        .ok_or_else(|| String::from("this file has no page"))?;
+        .ok_or_else(|| String::from("这个文件没有页面"))?;
     let id = current
         .get("id")
         .and_then(Value::as_u64)
-        .ok_or_else(|| String::from("the page has no id"))?;
+        .ok_or_else(|| String::from("页面没有 id"))?;
     let name = current
         .get("name")
         .and_then(Value::as_str)
@@ -141,11 +141,11 @@ pub fn snapshot() -> Result<Snapshot, String> {
     let page = current_page()?;
     let template = page.layer.tag(DOC).ok_or_else(|| {
         format!(
-            "this page (`{}`) has no sketch behind it: import one with `Import a share link…` first",
+            "这页（`{}`）背后没有草图：先用「导入分享链接…」导入一份",
             page.name
         )
     })?;
-    let mut doc: Value = serde_json::from_str(template).map_err(|e| format!("the sketch behind this page: {e}"))?;
+    let mut doc: Value = serde_json::from_str(template).map_err(|e| format!("这页背后的草图：{e}"))?;
     let base = page
         .layer
         .tag(BASE)
@@ -174,13 +174,13 @@ pub fn snapshot() -> Result<Snapshot, String> {
         walked += 1;
         if walked > MAX_LAYERS {
             return Err(format!(
-                "this page holds more than {MAX_LAYERS} layers; export a file with fewer screens"
+                "这页超过 {MAX_LAYERS} 个图层：少导几屏再导出"
             ));
         }
         let screen = read_layer(screen_id)?;
         let Some(frame_id) = screen.tag(FRAME).map(str::to_string) else {
             notes.push(format!(
-                "`{}` isn't one of the sketch's screens, so it stays here",
+                "`{}` 不在这份草图的屏幕里，就留在这里了",
                 screen.name
             ));
             continue;
@@ -212,7 +212,7 @@ pub fn snapshot() -> Result<Snapshot, String> {
     }
     if screens == 0 {
         return Err(String::from(
-            "nothing on this page came from m3e Canvas: import a sketch first",
+            "这页没有来自 m3e Canvas 的内容：先导入一份草图",
         ));
     }
     Ok(Snapshot {
@@ -298,7 +298,7 @@ fn patch_item(
     let groups = doc
         .get_mut("groups")
         .and_then(Value::as_array_mut)
-        .ok_or_else(|| String::from("the sketch has no groups"))?;
+        .ok_or_else(|| String::from("草图没有分组"))?;
     for group in groups.iter_mut() {
         let Some(items) = group.get_mut("items").and_then(Value::as_array_mut) else {
             continue;
@@ -411,7 +411,7 @@ pub fn base64url(bytes: &[u8]) -> String {
 
 /// The sketch as JSON text, for the page's plugin data.
 pub fn doc_text(doc: &Doc) -> Result<String, String> {
-    serde_json::to_string(doc).map_err(|e| format!("the sketch: {e}"))
+    serde_json::to_string(doc).map_err(|e| format!("草图：{e}"))
 }
 
 /// The link base a sketch was imported from, or the canvas' own.

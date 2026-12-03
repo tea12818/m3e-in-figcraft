@@ -32,19 +32,25 @@ share link ──► 解码(deflate+base64url) ──► Doc ──► 配色/�
      链接 ──◄─ 重编码(deflate+base64url) ──◄─ 按标记读回图层 ◄── 你在 FigCraft 里改的东西 ◄┘
 ```
 
-**导入**（`Import a share link…`）
+**导入**（`导入分享链接…`）
 
 - 一块屏幕 = 一个 FigCraft Frame，一个部件 = 一个 Frame（M3 圆角、尺寸、role 配色）；
 - 一次导入是**一个撤销步**；可选把配色的 21 个 role 建成 FigCraft 颜色变量；
-- 页面、屏幕、部件三层都写下 `pluginData` 标记（`m3e.doc` / `m3e.frame` / `m3e.item`），这就是回程的索引。
+- 页、屏、部件三层都写下 `pluginData` 标记（`m3e.doc` / `m3e.frame` / `m3e.item`），这就是回程的索引；
+- 部件的 `action` 同时变成 FigCraft 原型交互（跳转/back/外链，过渡与缓动照画布），**Present** 能点着走；
+- 本机的 `.m3e.json` 想选文件：双击 `tools\import-json.bat`（或 `tools/import-json.ps1`），它打开系统文件选择框，把文件压成链接放进剪贴板，回 FigCraft 粘一下即可。
 
-**导出**（`Export a share link…`）
+**导出**（`导出分享链接…`）
 
 - 改过的文字（含第二行 supporting）、你亲自设过的尺寸、屏幕位置与滚动长度，按 id 写回那份 sketch；
 - 侧栏面板把新链接作为**可复制字段**列出来；勾 `board` 还会用改后的 sketch 重画底板；
 - 画不回去的（在这里新增的图层、被拖出原 run 的部件）进 `notes`，不会静默丢弃。
 
-面板（`Open the importer…`）把两条路放在一起：链接框、放哪儿、图标/变量开关，Import / **Export link** / Check / Close。
+面板（`打开导入面板…`）把两条路放在一起：链接框、放哪儿、图标/变量开关，导入 / **导出链接** / 检查 / 关闭。
+
+**搭界面**（`生成 M3 组件库…` / `M3 部件面板…`）：36 种 m3e 部件能直接变成 FigCraft 的组件
+（有变体的合成组件变体，拖实例用、改主组件全库更新），也能从侧栏面板选部件、变体、文字、
+图标和配色，点一下放到当前视口中心。
 
 ```powershell
 cd m3e-figcraft
@@ -60,6 +66,9 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -Test
 ```powershell
 # 项目 JSON → 和网页 Share 完全一样的链接
 powershell -ExecutionPolicy Bypass -File tools/make-link.ps1 samples/pantry.m3e.json
+
+# 想从磁盘选文件：打开系统文件选择框，压成链接并复制到剪贴板
+powershell -ExecutionPolicy Bypass -File tools/import-json.ps1
 
 # 导出结果的两道自检
 python tools/check-export.py run.log   # 按画布 lib/project.ts 的规则逐条检查

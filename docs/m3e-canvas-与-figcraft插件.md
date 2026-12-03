@@ -82,11 +82,11 @@ FigCraft 是 Rust（egui）写的开源 Figma 级设计工具；它的**插件�
 
 | 命令 | 作用 |
 |---|---|
-| **Import a share link…** | 链接 → FigCraft：一块屏幕 = 一个 Frame，一个部件 = 一个 Frame；同时把整份 sketch 存进页面的 `pluginData` |
-| **Export a share link…** | FigCraft → 链接：把页面上的改动写回 sketch，产出画布能直接打开的 `#docz=` 链接（可选：重画底板、另存 JSON） |
-| **What's in this link?** | 只读报告：标题、屏幕尺寸、部件数、kind 分布、配色、主题、插件画不出的图标名 |
-| **Colours as variables…** | 把配色的 21 个 role 建成 FigCraft 颜色变量集合（`M3E <配色名>`） |
-| **Open the importer…** | 侧栏面板：链接输入框、放哪儿、图标/变量开关，Import / **Export link** / Check / Close；出错保留面板并显示原因，导出的链接作为可复制字段出现 |
+| **导入分享链接…** | 链接 → FigCraft：一块屏幕 = 一个 Frame，一个部件 = 一个 Frame；同时把整份 sketch 存进页面的 `pluginData` |
+| **导出分享链接…** | FigCraft → 链接：把页面上的改动写回 sketch，产出画布能直接打开的 `#docz=` 链接（可选：重画底板、另存 JSON） |
+| **链接里有什么？** | 只读报告：标题、屏幕尺寸、部件数、kind 分布、配色、主题、插件画不出的图标名 |
+| **配色转成变量…** | 把配色的 21 个 role 建成 FigCraft 颜色变量集合（`M3E <配色名>`） |
+| **打开导入面板…** | 侧栏面板：链接输入框、放哪儿、图标/变量开关，导入 / **导出链接** / 检查 / 关闭；出错保留面板并显示原因，导出的链接作为可复制字段出现 |
 
 ### 输入 → 输出的完整链路
 
@@ -120,7 +120,7 @@ share link  ──►  link.rs      ① 剥 #docz= / #doc=，base64url 解码，
 | 部件自身尺寸 | `Item.size` / `Item.size2` | **只写作者设过的**：没设 `size` 的按钮保持「跟文字一样宽」；`size2` 只对高度类 kind 生效 |
 | 屏幕位置 / 尺寸 / 滚动长度 | `Frame.x` / `y` / `w` / `h` / `length` | 412×892 视为手机默认值不写；高于 892 写 `length` |
 
-`Export a share link…` 的返回：
+`导出分享链接…` 的返回：
 
 ```json
 {"link":"https://lnkiai.github.io/m3e-canvas/#docz=…","json":"{…}","screens":3,"parts":34,
@@ -179,25 +179,63 @@ powershell -ExecutionPolicy Bypass -File build.ps1 -Test   # -Test 先跑单元�
 #    选 m3e-figcraft/dist/figcraft-plugin.json
 ```
 
-`dist/` 里只有两样东西：`figcraft-plugin.json` 与 `m3e_figcraft.wasm`（约 540 KB）。
+`dist/` 里只有两样东西：`figcraft-plugin.json` 与 `m3e_figcraft.wasm`（约 570 KB）。
+清单的 `main` 是相对清单解析的，所以**要导入的是 `dist/figcraft-plugin.json`**；导入仓库根目录那份
+同名清单时旁边没有 wasm，FigCraft 会报「没有 WebAssembly 模块」。构建脚本会把
+`wasm32-unknown-unknown` 目标补齐（`rustup target add`），并在 `~/.cargo/bin` 不在 `PATH` 时
+自己去找 `cargo` / `rustup`，所以从没装过该目标的机器也能一次跑通。
 
 ### 导入一份设计
 
 1. 打开 <https://lnkiai.github.io/m3e-canvas/>，画几屏，右上 **Share ▸ Copy link**；
-2. FigCraft 里 **Plugins ▸ M3E Canvas ▸ Import a share link…**，粘贴链接；
-3. `Where` 选 `new-page`（默认，会新建一页 `M3E <标题>`）或 `current`；
+2. FigCraft 里 **Plugins ▸ M3E Canvas ▸ 导入分享链接…**，粘贴链接；
+3. 「放到哪里」选「新页面」（默认，会新建一页 `M3E <标题>`）或「当前页」；
 4. 可选：`Add the palette as colour variables`（建 21 个颜色变量）、`Scale`（0.25–4，整份缩放）、`Place the sketch's pictures`；
 5. 一次 run 全部落在一个撤销步：不满意就 **Edit ▸ Undo**。
 
-侧栏面板（`Open the importer…`）把同样的选项做成常驻面板：链接粘一次会记住，**Check** 先只看报告，**Import** 再落盘。
+链接框也认**项目 JSON**：把 `.m3e.json` 的内容整段粘进去即可。FigCraft 给插件的 `text` 参数
+上限 10,000 字符，小文件直接粘；更大的文件先用 `tools/make-link.ps1` 压成链接——12 屏 / 108 部件
+的 27 KB JSON 压出来只有 2,209 字符。
+
+想从磁盘**选文件**：插件没有文件系统权限，弹不出「打开」对话框，配套的
+`tools/import-json.ps1`（双击 `tools/import-json.bat` 也行）负责这一步——它打开系统文件选择框，
+把选中的 JSON 压成链接并复制到剪贴板，回到 FigCraft 里 Ctrl+V 再点导入即可。粘文件路径没用，
+输入框要的是链接或 JSON 的内容。
+
+导入还会把部件上的 `action` / `actions` 变成 FigCraft 的**原型交互**：`slide*` → `push` + 方向、
+`fade` → `dissolve`、`expand` → `smartAnimate`、`none` → `instant`；时长与缓动照画布
+（420 ms、`cubic-bezier(0.2, 0, 0, 1)`，`expressive` 换成 `customSpring` 360/26/1）。
+`to: "back"` 用 `back` + 反向 push，`to: "link"` 用 `openUrl`；`to: "menu"` 是部件自己的菜单，
+不建交互。之后在 FigCraft 里 **Present** 就能点着走，和 m3e 的预览一个用法。
+
+运行时的那层动效（涟漪、按压缩放、loading 的逐帧 morph、弹簧跟随）插件做不了——它没有时钟和
+关键帧 API；能做的只是状态之间的过渡。
+
+侧栏面板（`打开导入面板…`）把同样的选项做成常驻面板：链接粘一次会记住，**检查** 先只看报告，**导入** 再落盘。
+
+### 不开画布，直接在 FigCraft 里搭
+
+插件把 m3e 的 36 种部件也做成了 FigCraft 的预设，两条路：
+
+- **`生成 M3 组件库…`**：在新页 `M3 Kit` 上按类摆好 36 个**组件**，命名
+  `M3/<类>/<部件>`；有变体的（filled / tonal / elevated / outlined / text）用
+  `component.combineVariants` 合成**组件变体**。之后从 Assets 拖实例进画布，改文字、
+  换变体、覆盖尺寸；把这个文件 **Publish** 成库（Assets ▸ Libraries），别的文件
+  **Add** 之后就能跨文件拖，改主组件所有实例跟着变。
+- **`M3 部件面板…` / `插入部件…`**：选部件、变体、文字、图标、配色（7 个 preset，可暗色），
+  在当前视口中心放一个，选中、一次撤销步。面板适合连着摆，表单/命令行适合记快捷键和脚本。
+
+拖拽这件事要说清：FigCraft 没有 m3e 那种自绘部件面板，插件也监听不到画布上的拖放。
+**拖**来自组件实例（Assets），**点一下放到视口**来自插件面板；前者是可维护的预设，
+后者是手快。两者用的是同一个渲染器（`src/render.rs`），所以摆出来的部件和导入的部件长得一样。
 
 ### 编辑后写回画布
 
 1. 在 FigCraft 里改：双击部件的文字层改字、拖屏幕 Frame 换位置、拉高条或卡；
-2. **Plugins ▸ M3E Canvas ▸ Export a share link…**（或侧栏面板里的 **Export link**）；
+2. **Plugins ▸ M3E Canvas ▸ 导出分享链接…**（或侧栏面板里的 **导出链接**）；
 3. 拿到的 `link` 直接粘进画布地址栏的 `#docz=`、发给同事，或交给 m3e 的 MCP server；
    面板会把链接作为一个可复制的字段列出来；
-4. 想同时把底板也按改后的 sketch 重画，把 `board` 打勾（`Export a share link…` 的表单里）；
+4. 想同时把底板也按改后的 sketch 重画，把 `board` 打勾（`导出分享链接…` 的表单里）；
 5. 想留一份 JSON 备份，把 `file` 打勾——FigCraft 自己的保存对话框会问放哪儿。
 
 能写回什么、写到哪一层，见上一节「回程」。不能写回的（在这里新增的图层、被拖出原 run 的部件）
@@ -222,7 +260,7 @@ figcraft-cli render work/pantry.figcraft --out work/pantry.png --page "M3E Pantr
 |---|---|
 | 单元测试 | `cargo test` **26 项全过**（链接解码／重编码、配色生成、尺寸推导、run 圆角、图标 ink 盒、导入树结构、导出只写作者设过的尺寸、面板容错） |
 | 端到端（导入） | 3 屏 / 34 部件的 `samples/pantry.m3e.json`：`calls: 104`、`fuel: 67.2M`（上限 1e9）、1 张图片铺进卡片、21 个颜色变量、244 个图层 |
-| 端到端（导出） | 同一页改 1 处尺寸后导出：`calls: 638`、`fuel: 265M`、链接 3,194 字符；`check-export.py` 报 **0 problems**，`round-trip.py` 解回来与 sketch **逐字段相同** |
+| 端到端（导出） | 同一页改 1 处尺寸后导出：`calls: 638`、`fuel: 265M`、链接 3,194 字符；`check-export.py` 报 **0 个问题**，`round-trip.py` 解回来与 sketch **逐字段相同** |
 | 端到端（大样例） | 12 屏 / 108 部件的 `samples/twelve-screens.m3e.json`：`calls: 53`、`fuel: 196.0M`、864 个图层——余量约 5 倍 |
 | 底板重画 | `board: true` 后页面仍是 3 屏 / 242 图层，图标与图片都在，且页面里存着的 sketch 换成改后的版本 |
 | 渲染核对 | 见 [`images/import-light.png`](images/import-light.png) 与 [`images/import-dark.png`](images/import-dark.png)（暗色 + Purple 配色） |
@@ -234,9 +272,9 @@ figcraft-cli render work/pantry.figcraft --out work/pantry.png --page "M3E Pantr
 - **图标是手绘的**：Material Symbols 是字体，FigCraft 没有该字体；插件用 24 格手绘近似，未知图标画成圆角占位并记进 `inspect` 的 `iconsWithoutGlyph`。
 - **文字宽度是估的**：无 DOM，误差几个百分点；因此部件 frame 不裁剪，长一点也读得到。
 - **图片**：网页 Share 会剥掉非 http(s) 的图片数据，所以链接里通常没有像素；只有直接粘项目 JSON（带 data URL）时才会铺图。
-- **不绑定变量**：`Colours as variables` 只建变量集合，不把图层的 fill 绑上去——绑上去需要按 id 逐层改写，会把一次 run 的调用量翻倍，且后续改配色会改掉已画好的图。
+- **不绑定变量**：「配色转成变量」 只建变量集合，不把图层的 fill 绑上去——绑上去需要按 id 逐层改写，会把一次 run 的调用量翻倍，且后续改配色会改掉已画好的图。
 - **链接长度上限**：FigCraft 给插件的 `text` 参数最多 10,000 个字符。压缩后的链接大约每屏 180 字符，所以 ~50 屏以内没问题；更大的设计请拆成几个项目分别导入（`fuel` 也在此列：12 屏用了 196M，1e9 的预算大约对应 50–60 屏）。
-- **导出只认导入过的页面**：页面没有 `m3e.doc` 标记时，`Export a share link…` 会直接说明「这页没有可写回的 sketch」，不会凭空造文档。
+- **导出只认导入过的页面**：页面没有 `m3e.doc` 标记时，`导出分享链接…` 会直接说明「这页没有可写回的 sketch」，不会凭空造文档。
 - **导出成本**：一次导出要把页面上的部件逐个读回（3 屏 34 部件约 640 次宿主调用、265M fuel），比导入贵得多；屏幕很多时请分页导出。
 
 ---
@@ -252,6 +290,7 @@ m3e-figcraft/               FigCraft 插件（Rust / wasm32）
   dist/                     figcraft-plugin.json + m3e_figcraft.wasm
 samples/pantry.m3e.json     三屏样例（含 1 张 data URL 图片）
 tools/make-link.ps1         把项目 JSON 变成 share link
+tools/import-json.ps1       选一个项目 JSON 文件，压成链接并复制到剪贴板
 tools/check-export.py       按画布的 isProject 规则检查导出结果
 tools/round-trip.py         把导出的链接解回来，与 sketch 逐字段比对
 tools/read-export-log.py    从 figcraft-cli 的日志里读出 export 的返回

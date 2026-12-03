@@ -16,14 +16,14 @@ pub fn read(text: &str) -> Result<Doc, String> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
         return Err(String::from(
-            "Paste a share link first: in m3e Canvas press Share, then Copy link.",
+            "先粘一条分享链接：在 m3e Canvas 里点 Share，再点 Copy link。",
         ));
     }
     if trimmed.starts_with('{') {
         return parse(trimmed);
     }
     if let Some(payload) = value_after(trimmed, "docz=") {
-        let bytes = base64url_decode(&payload).map_err(|e| format!("the link's `docz` part: {e}"))?;
+        let bytes = base64url_decode(&payload).map_err(|e| format!("链接里的 `docz` 段：{e}"))?;
         let json = inflate(&bytes)?;
         return parse(&json);
     }
@@ -44,15 +44,32 @@ pub fn read(text: &str) -> Result<Doc, String> {
             }
         }
     }
+    // 有人会把文件路径粘进来（`C:\…\pantry.m3e.json`）：插件没有文件系统权限，读不了它。
+    if looks_like_path(trimmed) {
+        return Err(String::from(
+            "这是一条文件路径，插件读不了本机文件。要选文件，先运行 tools/import-json.ps1\
+             （它会把链接复制到剪贴板），再粘到这里；或者用记事本打开 JSON，把内容整段粘进来。",
+        ));
+    }
     Err(String::from(
-        "That doesn't look like an m3e Canvas link. Copy it from Share ▸ Copy link (`…#docz=…`).",
+        "这不像 m3e Canvas 的分享链接或项目 JSON：从 Share ▸ Copy link 复制（`…#docz=…`），\
+         或者粘贴项目 JSON（它以 `{` 开头）。",
     ))
 }
 
+/// 粘进来的是不是一个本机路径（盘符或 UNC 开头，并且带路径分隔符）。
+fn looks_like_path(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let drive = bytes.len() > 2 && bytes[1] == b':' && (bytes[2] == b'\\' || bytes[2] == b'/');
+    let unc = text.starts_with("\\\\") || text.starts_with("//");
+    let separated = text.contains('\\') || text.contains('/');
+    (drive || unc) && separated
+}
+
 fn parse(json: &str) -> Result<Doc, String> {
-    let doc: Doc = serde_json::from_str(json).map_err(|e| format!("the sketch's JSON: {e}"))?;
+    let doc: Doc = serde_json::from_str(json).map_err(|e| format!("草图的 JSON：{e}"))?;
     if doc.frames.is_empty() && doc.groups.is_empty() {
-        return Err(String::from("the link carries no screens and no parts"));
+        return Err(String::from("链接里没有屏幕也没有部件"));
     }
     Ok(doc)
 }
@@ -72,8 +89,8 @@ fn value_after(text: &str, key: &str) -> Option<String> {
 
 fn inflate(bytes: &[u8]) -> Result<String, String> {
     let out = miniz_oxide::inflate::decompress_to_vec_with_limit(bytes, MAX_JSON)
-        .map_err(|e| format!("the link's document is not readable deflate data ({e:?})"))?;
-    String::from_utf8(out).map_err(|e| format!("the document is not UTF-8 text ({e})"))
+        .map_err(|e| format!("链接里的文档不是可读的 deflate 数据（{e:?}）"))?;
+    String::from_utf8(out).map_err(|e| format!("文档不是 UTF-8 文本（{e}）"))
 }
 
 /// base64url (RFC 4648 §5) without padding, as the canvas writes it.
@@ -168,6 +185,6 @@ mod tests {
     #[test]
     fn an_empty_link_says_what_to_do() {
         let err = read("   ").unwrap_err();
-        assert!(err.contains("share link"));
+        assert!(err.contains("分享链接"));
     }
 }

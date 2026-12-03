@@ -236,6 +236,12 @@ impl Node {
         &self.name
     }
 
+    /// Give the layer another name (a component is named after the layer it was made from).
+    pub fn named(mut self, name: &str) -> Node {
+        self.name = String::from(name);
+        self
+    }
+
     pub fn pos(&self) -> (f64, f64) {
         (self.x, self.y)
     }
