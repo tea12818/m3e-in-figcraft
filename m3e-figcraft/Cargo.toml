@@ -1,0 +1,21 @@
+[package]
+name = "m3e-figcraft"
+version = "0.1.0"
+edition = "2021"
+description = "Import m3e Canvas sketches into FigCraft as editable layers"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

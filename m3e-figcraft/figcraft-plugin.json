@@ -1,0 +1,83 @@
+{
+  "id": "io.github.m3e.figcraft-import",
+  "name": "M3E Canvas",
+  "version": "1.1.0",
+  "description": "Rebuilds an m3e Canvas sketch in FigCraft (one frame per screen, one frame per part, Material 3 shapes and the sketch's own colours) and writes the changes back as a share link the canvas opens again.",
+  "author": "m3e-in-figcraft",
+  "main": "m3e_figcraft.wasm",
+  "api": 7,
+  "permissions": {
+    "access": "write",
+    "saveFile": true,
+    "commands": [
+      "page.add",
+      "page.select",
+      "page.list",
+      "node.create",
+      "node.set",
+      "node.get",
+      "node.find",
+      "image.place",
+      "select.set",
+      "edit.delete",
+      "view.zoomSelection",
+      "variable.createCollection",
+      "variable.create"
+    ]
+  },
+  "commands": [
+    {
+      "id": "import",
+      "label": "Import a share link…",
+      "params": [
+        { "name": "link", "label": "Share link", "type": "text", "default": "" },
+        {
+          "name": "place",
+          "label": "Where",
+          "type": "select",
+          "options": ["new-page", "current"],
+          "default": "new-page"
+        },
+        { "name": "icons", "label": "Draw icons as vectors", "type": "boolean", "default": true },
+        { "name": "pictures", "label": "Place the sketch's pictures", "type": "boolean", "default": false },
+        { "name": "variables", "label": "Add the palette as colour variables", "type": "boolean", "default": false },
+        { "name": "scale", "label": "Scale", "type": "number", "default": 1, "min": 0.25, "max": 4 },
+        {
+          "name": "base",
+          "label": "Canvas address, for the link back",
+          "type": "text",
+          "default": "https://lnkiai.github.io/m3e-canvas/"
+        }
+      ]
+    },
+    {
+      "id": "export",
+      "label": "Export a share link…",
+      "params": [
+        { "name": "board", "label": "Also redraw the board from the sketch", "type": "boolean", "default": false },
+        { "name": "file", "label": "Also offer the sketch JSON as a file", "type": "boolean", "default": false },
+        {
+          "name": "base",
+          "label": "Canvas address, for the link back",
+          "type": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "label": "What's in this link?",
+      "params": [{ "name": "link", "label": "Share link", "type": "text", "default": "" }]
+    },
+    {
+      "id": "palette",
+      "label": "Colours as variables…",
+      "params": [{ "name": "link", "label": "Share link", "type": "text", "default": "" }]
+    },
+    {
+      "id": "panel",
+      "label": "Open the importer…",
+      "params": [{ "name": "link", "label": "Share link", "type": "text", "default": "" }]
+    }
+  ]
+}

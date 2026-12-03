@@ -1,0 +1,4 @@
+# The plugin is a WebAssembly module: build it for wasm32 by default so
+# `cargo build --release` writes target/wasm32-unknown-unknown/release/m3e_figcraft.wasm.
+[build]
+target = "wasm32-unknown-unknown"

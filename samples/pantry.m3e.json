@@ -1,0 +1,173 @@
+{
+  "title": "Pantry",
+  "brief": "A recipe app: browse the pantry, open a recipe, cook it.",
+  "paletteKey": "green",
+  "frame": "phone",
+  "platform": "android",
+  "theme": { "dark": false, "bothModes": false, "contrast": "standard", "shape": "rounded", "font": "roboto", "emphasized": false, "motion": "standard" },
+  "frames": [
+    { "id": "f-home", "name": "Home", "x": 0, "y": 0, "note": "the pantry list" },
+    { "id": "f-recipe", "name": "Recipe", "x": 532, "y": 0, "note": "one recipe, ready to cook", "length": 1160 },
+    { "id": "f-cook", "name": "Cooking", "x": 1064, "y": 0, "note": "the timer while it cooks", "length": 1720 }
+  ],
+  "groups": [
+    {
+      "id": "g-home-bar", "x": 0, "y": 0, "axis": "y",
+      "items": [
+        { "id": "i-home-bar", "kind": "topAppBar", "label": "Pantry", "icon": "menu", "icon2": "more_vert", "variant": "filled", "size": 412, "size2": 64 }
+      ]
+    },
+    {
+      "id": "g-home-search", "x": 16, "y": 96, "axis": "x",
+      "items": [
+        { "id": "i-search", "kind": "searchBar", "label": "Search recipes", "icon": "search", "icon2": "mic", "variant": "filled", "size": 380 }
+      ]
+    },
+    {
+      "id": "g-home-chips", "x": 16, "y": 168, "axis": "x",
+      "items": [
+        { "id": "i-chip1", "kind": "chip", "label": "All", "icon": null, "variant": "tonal", "checked": true, "size2": 32 },
+        { "id": "i-chip2", "kind": "chip", "label": "Breakfast", "icon": null, "variant": "outlined", "checked": false, "size2": 32 },
+        { "id": "i-chip3", "kind": "chip", "label": "Dinner", "icon": null, "variant": "outlined", "checked": false, "size2": 32 }
+      ]
+    },
+    {
+      "id": "g-home-card1", "x": 16, "y": 220, "axis": "y",
+      "items": [
+        {
+          "id": "i-card1", "kind": "card", "label": "Roast chicken", "supporting": "45 min · 4 servings · one tray",
+          "variant": "tonal", "fill": "surfaceContainerLow", "icon": "image", "size": 380, "size2": 188,
+          "imagePos": "top", "imageSize": 106, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAB4CAIAAAD6wG44AAACZklEQVR4nO3csU0DQRBG4bXlDujJGd2QEECwBCQUY4nsQiKLIohJyQhpwYDt+efdezESu/PdnGUJsfn8+B7GbVt9ALtsAsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMY3m6g27/cnvJjy93rgLbh/dHdiagrweYA/9OVKt0e+OyuMOnGwFegBTC3BL4ybWvmfl+TCnVH9W+Hb3DUcJcmq9xmg6N0R955egNnTnMfeapmr+gWQ1yCX9fRG9xCd2SfMxc4eWqNThsKHDuvdmcOBTYycOYqND15HHDgjFqfPws4bTqAW2QBGxk46sHH3CUFOGcisBulABsZOORhR94rAtjIwAmPOfh29cB20QSGt135Gwx/RzcYnsDwKoHX8H4uv6kbDE9geALDKwNezwdw7X3dYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8MqAk/9xCem+bjA8geEJDK8SeD0fw0vdTd1geALDKwZew1t6Kb2jGwxPYHj1wOy39FJ9u3pg4wOXP+bge+2ON+/VZ8B2DJhtxAaPMebzw2A1M26UApwzEdhdgoCND5zz4GNukQWcNh3A+eOAA2fU+uSJwMYHDlyFpmcOBY6dV7vT5gInT63ROTeHr7cR3+P904hsBtM22ODwOc7IU7UEDpzmDDtP71d01Ot6NqFttsEh852tdFtucNUqz2607YGvxjx70kKALyc9O7sCgc8lPRGuZOA/YE8W6oqArd/XJPtVAsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCD3Y/7eCyZR5Uj8sAAAAASUVORK5CYII="
+        }
+      ]
+    },
+    {
+      "id": "g-home-card2", "x": 16, "y": 424, "axis": "y",
+      "items": [
+        {
+          "id": "i-card2", "kind": "card", "label": "Lentil soup", "supporting": "30 min · 2 servings · from the pantry",
+          "variant": "elevated", "icon": "image", "size": 380, "size2": 188,
+          "imagePos": "top", "imageSize": 106
+        }
+      ]
+    },
+    {
+      "id": "g-home-list", "x": 16, "y": 628, "axis": "y",
+      "items": [
+        { "id": "i-li1", "kind": "listItem", "label": "Shopping list", "supporting": "6 items to buy", "icon": "shopping_cart", "icon2": "chevron_right", "variant": "filled", "size": 380 },
+        { "id": "i-li2", "kind": "listItem", "label": "Favourites", "supporting": "12 recipes", "icon": "favorite", "icon2": "chevron_right", "variant": "filled", "size": 380 }
+      ]
+    },
+    {
+      "id": "g-home-nav", "x": 0, "y": 788, "axis": "y",
+      "items": [
+        {
+          "id": "i-nav", "kind": "bottomNav", "label": "", "icon": null, "variant": "filled", "size": 412, "selected": 0,
+          "tabs": [
+            { "icon": "home", "label": "Pantry" },
+            { "icon": "search", "label": "Browse" },
+            { "icon": "favorite", "label": "Saved" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g-home-fab", "x": 340, "y": 700, "axis": "x",
+      "items": [
+        { "id": "i-fab", "kind": "fab", "label": "", "icon": "add", "variant": "tonal", "size": 56 }
+      ]
+    },
+
+    {
+      "id": "g-recipe-bar", "x": 532, "y": 0, "axis": "y",
+      "items": [
+        { "id": "i-recipe-bar", "kind": "topAppBar", "label": "Roast chicken", "icon": "arrow_back", "icon2": "more_vert", "variant": "filled", "size": 412, "size2": 64 }
+      ]
+    },
+    {
+      "id": "g-recipe-text", "x": 548, "y": 112, "axis": "y",
+      "items": [
+        { "id": "i-h1", "kind": "text", "label": "Roast chicken", "icon": null, "variant": "filled", "size": 45, "bold": true },
+        { "id": "i-p1", "kind": "text", "label": "One tray, forty five minutes, and a lemon.", "icon": null, "variant": "filled", "size": 16 }
+      ]
+    },
+    {
+      "id": "g-recipe-fields", "x": 548, "y": 260, "axis": "y",
+      "items": [
+        { "id": "i-tf", "kind": "textField", "label": "Servings", "icon": "person", "supporting": "", "variant": "outlined", "size": 380 },
+        { "id": "i-sel", "kind": "select", "label": "Doneness", "icon": null, "variant": "outlined", "size": 380,
+          "tabs": [ { "icon": "", "label": "Just cooked" }, { "icon": "", "label": "Golden" } ] }
+      ]
+    },
+    {
+      "id": "g-recipe-choices", "x": 548, "y": 396, "axis": "y",
+      "items": [
+        { "id": "i-sw", "kind": "switch", "label": "Preheat the oven", "icon": null, "variant": "filled", "checked": true, "size": 380 },
+        { "id": "i-cb", "kind": "checkbox", "label": "I have a lemon", "icon": null, "variant": "filled", "checked": true },
+        { "id": "i-rd", "kind": "radio", "label": "One tray", "icon": null, "variant": "filled", "checked": true }
+      ]
+    },
+    {
+      "id": "g-recipe-progress", "x": 548, "y": 540, "axis": "y",
+      "items": [
+        { "id": "i-lp", "kind": "linearProgress", "label": "", "icon": null, "variant": "filled", "size": 380, "value": 35 },
+        { "id": "i-sl", "kind": "slider", "label": "", "icon": null, "variant": "filled", "size": 380, "value": 60 }
+      ]
+    },
+    {
+      "id": "g-recipe-actions", "x": 548, "y": 640, "axis": "x",
+      "items": [
+        { "id": "i-btn1", "kind": "button", "label": "Cook", "icon": "play_arrow", "variant": "filled", "size2": 56 },
+        { "id": "i-btn2", "kind": "button", "label": "Save", "icon": "favorite", "variant": "outlined", "size2": 56 },
+        { "id": "i-btn3", "kind": "button", "label": "Share", "icon": "share", "variant": "text", "size2": 56 }
+      ]
+    },
+    {
+      "id": "g-recipe-split", "x": 548, "y": 716, "axis": "x",
+      "items": [
+        { "id": "i-split", "kind": "splitButton", "label": "Start cooking", "icon": "schedule", "variant": "filled", "size2": 56,
+          "tabs": [ { "icon": "", "label": "Start later" }, { "icon": "", "label": "Start tomorrow" } ] }
+      ]
+    },
+    {
+      "id": "g-recipe-sheet", "x": 548, "y": 800, "axis": "y",
+      "items": [
+        { "id": "i-sheet", "kind": "bottomSheet", "label": "Ingredients", "icon": null, "variant": "filled", "size": 380, "size2": 300 }
+      ]
+    },
+
+    {
+      "id": "g-cook-bar", "x": 1064, "y": 0, "axis": "y",
+      "items": [
+        { "id": "i-cook-bar", "kind": "topAppBar", "label": "Cooking", "icon": "close", "icon2": "settings", "variant": "filled", "size": 412, "size2": 64 }
+      ]
+    },
+    {
+      "id": "g-cook-timer", "x": 1096, "y": 140, "axis": "y",
+      "items": [
+        { "id": "i-loading", "kind": "loadingIndicator", "label": "", "icon": null, "variant": "filled", "size": 96, "contained": true },
+        { "id": "i-ring", "kind": "circularProgress", "label": "", "icon": null, "variant": "filled", "size": 64, "value": 72 }
+      ]
+    },
+    {
+      "id": "g-cook-pickers", "x": 1080, "y": 340, "axis": "y",
+      "items": [
+        { "id": "i-time", "kind": "timePicker", "label": "", "icon": null, "variant": "filled", "layout": "dial", "size": 304 },
+        { "id": "i-date", "kind": "datePicker", "label": "", "icon": null, "variant": "filled", "layout": "modal", "size": 328 }
+      ]
+    },
+    {
+      "id": "g-cook-extra", "x": 1080, "y": 1320, "axis": "y",
+      "items": [
+        { "id": "i-div", "kind": "divider", "label": "", "icon": null, "variant": "filled", "size": 380 },
+        { "id": "i-snack", "kind": "snackbar", "label": "Timer set for 45 minutes", "supporting": "Undo", "icon": null, "variant": "filled", "size": 380 }
+      ]
+    },
+    {
+      "id": "g-cook-dialog", "x": 1080, "y": 1460, "axis": "y",
+      "items": [
+        { "id": "i-dialog", "kind": "dialog", "label": "Stop cooking?", "supporting": "The timer will keep running in the background.", "icon": "info", "variant": "filled", "size": 312, "size2": 220 }
+      ]
+    }
+  ]
+}

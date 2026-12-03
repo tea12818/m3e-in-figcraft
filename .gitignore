@@ -1,0 +1,12 @@
+# Rust build output
+m3e-figcraft/target/
+# The importable plugin folder is a build product (`build.ps1` writes it)
+m3e-figcraft/dist/
+
+# Vendored sources, kept out of the repository's own history
+figcraft-main/
+m3e-canvas-main/
+
+# Scratch
+work/
+*.zip
